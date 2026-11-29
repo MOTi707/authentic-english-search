@@ -12,5 +12,16 @@ var i18n = {
     addSiteEmpty: isChinese ? "请输入站点名称和域名" : "Please enter both name and domain",
     addSiteInvalid: isChinese ? "请输入有效的域名（如 cnn.com）" : "Please enter a valid domain (e.g. cnn.com)",
     addSiteDuplicate: isChinese ? "该站点域名已存在" : "This domain already exists",
-    resultHighlight: isChinese ? "结果页高亮" : "Result highlight"
+    resultHighlight: isChinese ? "结果页高亮" : "Result highlight",
+    displayMode: isChinese ? "显示模式" : "Display mode",
+    modeFloating: isChinese ? "悬浮窗" : "Floating",
+    modeSidebar: isChinese ? "右侧栏" : "Sidebar",
+    moreSites: isChinese ? "更多站点" : "More sites",
+    titleMatch: isChinese ? "标题匹配" : "Title match",
+    modernMatch: isChinese ? "现代匹配" : "Modern match",
+    preciseMatch: isChinese ? "精准匹配" : "Precise match",
+    resetFilters: isChinese ? "重置所有过滤条件" : "Reset filters",
+    clearSearch: isChinese ? "清空" : "Clear",
+    back: isChinese ? "← 返回" : "← Back",
+    commonSites: isChinese ? "常用站点" : "Featured"
 };

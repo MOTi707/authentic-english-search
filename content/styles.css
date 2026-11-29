@@ -398,6 +398,312 @@
     color: #202124;
 }
 
+/* 通用设置体与显示模式分段开关 */
+.aes-settings-body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.aes-mode-segment {
+    display: inline-flex;
+    border: 1px solid #dadce0;
+    border-radius: 6px;
+    overflow: hidden;
+    background-color: #f1f3f4;
+    flex-shrink: 0;
+}
+
+.aes-mode-opt {
+    border: none;
+    background: transparent;
+    padding: 4px 10px;
+    font-size: 12px;
+    color: #5f6368;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+    font-family: inherit;
+}
+
+.aes-mode-opt.aes-mode-active {
+    background-color: #1a73e8;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+/* ============================================================
+   模式二：Google 右侧栏新风格模式（嵌入式 + 粘性吸顶）
+   ============================================================ */
+.aes-rhs-host {
+    position: fixed;
+    top: 120px;
+    width: 380px;
+    z-index: 999;
+}
+
+#site-search-sidebar-panel {
+    width: 380px;
+    box-sizing: border-box;
+    background-color: #ffffff;
+    border: 1px solid #dadce0;
+    border-radius: 12px;
+    padding: 15px 16px;
+    font-family: Arial, sans-serif;
+    color: #202124;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+}
+
+#site-search-sidebar-panel.aes-sb-sticky {
+    position: sticky;
+    top: 84px;
+    z-index: 20;
+}
+
+#site-search-sidebar-panel.aes-sb-in-rhs {
+    margin-bottom: 16px;
+}
+
+#site-search-sidebar-panel.aes-sb-collapsed {
+    gap: 0;
+    padding: 10px 14px;
+}
+
+/* 顶栏 */
+.aes-sb-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.aes-sb-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.aes-sb-logo {
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+    flex-shrink: 0;
+}
+
+.aes-sb-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #202124;
+    white-space: nowrap;
+}
+
+.aes-sb-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.aes-icon-btn {
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: 6px;
+    background: transparent;
+    color: #5f6368;
+    font-size: 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.aes-icon-btn:hover {
+    background-color: #f1f3f4;
+    color: #202124;
+}
+
+/* 主视图 */
+.aes-sb-main {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+/* 搜索框 */
+.aes-search-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.aes-sb-search-input {
+    margin-bottom: 0;
+    padding: 9px 30px 9px 12px;
+    border-radius: 8px;
+    background-color: #f8f9fa;
+    font-size: 14px;
+}
+
+.aes-sb-search-input:focus {
+    background-color: #ffffff;
+}
+
+.aes-search-clear {
+    position: absolute;
+    right: 6px;
+    width: 20px;
+    height: 20px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: #80868b;
+    font-size: 15px;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    line-height: 1;
+}
+
+.aes-search-clear:hover {
+    background-color: #e8eaed;
+    color: #202124;
+}
+
+/* 过滤药丸条 */
+.aes-filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.aes-chip {
+    flex: 1;
+    border: 1px solid #dadce0;
+    background-color: #f8f9fa;
+    color: #3c4043;
+    border-radius: 999px;
+    padding: 6px 8px;
+    font-size: 13px;
+    cursor: pointer;
+    white-space: nowrap;
+    text-align: center;
+    transition: all 0.15s ease;
+    font-family: inherit;
+}
+
+.aes-chip:hover {
+    background-color: #e8eaed;
+}
+
+.aes-chip.aes-reset-btn {
+    flex: 0 0 32px;
+    padding: 6px 0;
+    font-size: 14px;
+    color: #5f6368;
+}
+
+/* 站点 2 列网格 */
+.aes-section-label {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #70757a;
+    letter-spacing: 0.3px;
+    margin-top: 6px;
+    padding-top: 10px;
+    border-top: 1px solid #f1f3f4;
+}
+
+.aes-sites-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+}
+
+.aes-grid-btn {
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    gap: 7px;
+    min-width: 0;
+}
+
+#site-search-sidebar-panel .site-icon {
+    width: 18px;
+    height: 18px;
+}
+
+#site-search-sidebar-panel .setting-label,
+#site-search-sidebar-panel .custom-site-row {
+    font-size: 14px;
+}
+
+#site-search-sidebar-panel .aes-mode-opt {
+    font-size: 13px;
+}
+
+.site-btn-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    flex: 1;
+    text-align: left;
+}
+
+.aes-grid-btn .site-delete-btn {
+    padding: 0 2px;
+    font-size: 14px;
+    flex-shrink: 0;
+}
+
+.aes-secondary-label {
+    margin-top: 2px;
+    padding-top: 8px;
+}
+
+/* 右侧栏内部设置视图 */
+.aes-sb-settings {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 75vh;
+    overflow-y: auto;
+}
+
+.aes-sb-settings-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #dadce0;
+}
+
+.aes-back-btn {
+    border: none;
+    background: transparent;
+    color: #1a73e8;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 2px 4px;
+    border-radius: 4px;
+    font-family: inherit;
+}
+
+.aes-back-btn:hover {
+    background-color: #e8f0fe;
+}
+
+.aes-sb-settings-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #202124;
+}
+
 /* 暗黑模式适配 */
 @media (prefers-color-scheme: dark) {
     #site-search-floating-panel,
@@ -467,5 +773,66 @@
     ::highlight(aes-keyword) {
         background-color: rgba(251, 188, 4, 0.35);
         color: #fef7e0;
+    }
+    .aes-mode-segment {
+        background-color: #303134;
+        border-color: #5f6368;
+    }
+    .aes-mode-opt {
+        color: #9aa0a6;
+    }
+    .aes-mode-opt.aes-mode-active {
+        background-color: #8ab4f8;
+        color: #202124;
+    }
+    #site-search-sidebar-panel {
+        background-color: #202124;
+        border-color: #3c4043;
+        color: #e8eaed;
+    }
+    .aes-sb-title,
+    .aes-sb-settings-title {
+        color: #e8eaed;
+    }
+    .aes-icon-btn {
+        color: #9aa0a6;
+    }
+    .aes-icon-btn:hover {
+        background-color: #303134;
+        color: #e8eaed;
+    }
+    .aes-sb-search-input {
+        background-color: #303134;
+    }
+    .aes-sb-search-input:focus {
+        background-color: #202124;
+    }
+    .aes-search-clear {
+        color: #9aa0a6;
+    }
+    .aes-search-clear:hover {
+        background-color: #3c4043;
+        color: #e8eaed;
+    }
+    .aes-chip {
+        background-color: #303134;
+        border-color: #5f6368;
+        color: #e8eaed;
+    }
+    .aes-chip:hover {
+        background-color: #3c4043;
+    }
+    .aes-section-label {
+        color: #9aa0a6;
+        border-top-color: #3c4043;
+    }
+    .aes-sb-settings-header {
+        border-bottom-color: #3c4043;
+    }
+    .aes-back-btn {
+        color: #8ab4f8;
+    }
+    .aes-back-btn:hover {
+        background-color: #1e3a5f;
     }
 }

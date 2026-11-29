@@ -11,15 +11,12 @@ var defaultPrimarySites = [
 ];
 
 var defaultSecondarySites = [
-    { name: "Vox", domain: "vox.com" },
-    { name: "The New York Times", domain: "nytimes.com" },
+    { name: "NYT", domain: "nytimes.com" },
     { name: "Reuters", domain: "reuters.com" },
-    { name: "ABC News", domain: "abcnews.go.com" },
     { name: "The Atlantic", domain: "theatlantic.com" },
     { name: "Wired", domain: "wired.com" },
-    { name: "Smithsonian Magazine", domain: "smithsonianmag.com" },
-    { name: "Slate", domain: "slate.com" },
-    { name: "Washington Post", domain: "washingtonpost.com" }
+    { name: "Reddit", domain: "reddit.com" },
+    { name: "Quora", domain: "quora.com" }
 ];
 
 var primarySites = [...defaultPrimarySites];
@@ -30,6 +27,8 @@ var customSites = [];
 var dragSrcDomain = null;
 var dragSrcContainer = null;
 var panelExpanded = true;
+var sidebarExpanded = true;
+var uiMode = 'sidebar'; // 'sidebar' | 'floating'
 var keywordJumpEnabled = true;
 var resultHighlightEnabled = true;
 var modernYear = 2020;
@@ -55,6 +54,28 @@ async function loadPanelState() {
 function savePanelState() {
     try {
         chrome.storage.sync.set({ panelExpanded: panelExpanded });
+    } catch (e) {}
+}
+
+async function loadSidebarState() {
+    const val = await getSettingWithFallback('sidebarExpanded');
+    if (typeof val === 'boolean') sidebarExpanded = val;
+}
+
+function saveSidebarState() {
+    try {
+        chrome.storage.sync.set({ sidebarExpanded: sidebarExpanded });
+    } catch (e) {}
+}
+
+async function loadUiModeSetting() {
+    const val = await getSettingWithFallback('uiMode');
+    if (val === 'floating' || val === 'sidebar') uiMode = val;
+}
+
+function saveUiModeSetting() {
+    try {
+        chrome.storage.sync.set({ uiMode: uiMode });
     } catch (e) {}
 }
 

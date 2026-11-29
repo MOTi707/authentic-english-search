@@ -90,7 +90,9 @@ function applyModernYearToUrl() {
         window.history.replaceState(null, '', url.toString());
     }
     const modernBtn = document.querySelector('.modern-content-btn');
-    if (modernBtn) modernBtn.classList.toggle('time-filter-active', isTimeFilterActive());
+    if (modernBtn) {
+        modernBtn.classList.toggle('time-filter-active', isTimeFilterActive());
+    }
 }
 
 function isTitleSearchActive() {
@@ -118,7 +120,7 @@ function toggleSelectAll() {
         url.searchParams.delete('tbs');
     } else {
         // 全部开启
-        if (core && !/^".+"$/.test(core)) core = `"${core}"`;
+        if (core && /\s/.test(core) && !/^".+"$/.test(core)) core = `"${core}"`;
         if (core) core = `intitle:${core}`;
         url.searchParams.set('tbs', getTimeFilterTbs());
     }
@@ -143,8 +145,8 @@ function toggleTitleSearch() {
     const sitePart = buildSitePart(extractSiteDomains(val));
     let core = stripSiteFilters(val).replace(/intitle:/gi, '').trim();
     
-    if (core && !/^".+"$/.test(core)) core = `"${core}"`;
     if (!/intitle:/i.test(val) && core) {
+        if (/\s/.test(core) && !/^".+"$/.test(core)) core = `"${core}"`;
         core = `intitle:${core}`;
     }
     
@@ -161,8 +163,11 @@ function handleNewSearch(newKeyword) {
     const sitePart = buildSitePart(extractSiteDomains(searchBox.value));
     const titleActive = document.querySelector('.title-search-btn')?.classList.contains('time-filter-active');
 
-    let nextQuery = /^".+"$/.test(newKeyword) ? newKeyword : `"${newKeyword}"`;
-    if (titleActive) nextQuery = `intitle:${nextQuery}`;
+    let nextQuery = newKeyword;
+    if (titleActive) {
+        const quoted = /\s/.test(nextQuery) && !/^".+"$/.test(nextQuery) ? `"${nextQuery}"` : nextQuery;
+        nextQuery = `intitle:${quoted}`;
+    }
     if (sitePart) nextQuery = `${nextQuery} ${sitePart}`;
 
     searchBox.value = nextQuery;
@@ -172,10 +177,23 @@ function handleNewSearch(newKeyword) {
 function appendSiteToSearch(domain) {
     const searchBox = document.querySelector('textarea[name="q"], input[name="q"]');
     if (!searchBox) return;
-    let val = stripSiteFilters(searchBox.value);
-    if (val && !(/^".+"$/.test(val)) && !val.toLowerCase().includes('intitle:')) val = `"${val}"`;
+    const val = stripSiteFilters(searchBox.value);
     searchBox.value = val ? `${val} site:${domain}` : `site:${domain}`;
     submitSearchForm(searchBox);
+}
+
+function resetSearchFilters() {
+    const searchBox = document.querySelector('textarea[name="q"], input[name="q"]');
+    const url = new URL(window.location.href);
+    const raw = searchBox ? searchBox.value : (url.searchParams.get('q') || '');
+    const core = stripSiteFilters(raw).replace(/intitle:/gi, '').trim();
+    url.searchParams.delete('tbs');
+    if (core) {
+        url.searchParams.set('q', core);
+    } else {
+        url.searchParams.delete('q');
+    }
+    window.location.href = url.toString();
 }
 
 // 8b. 快捷键与高亮
@@ -183,11 +201,18 @@ function enableShortcut() {
     document.addEventListener('keydown', (e) => {
         if (e.altKey && e.key.toLowerCase() === 'm') {
             e.preventDefault();
-            const panel = document.getElementById('site-search-floating-panel');
-            if (!panel) return;
-            panelExpanded = !panelExpanded;
-            panel.classList.toggle('panel-collapsed', !panelExpanded);
-            savePanelState();
+            const floating = document.getElementById('site-search-floating-panel');
+            if (floating) {
+                panelExpanded = !panelExpanded;
+                floating.classList.toggle('panel-collapsed', !panelExpanded);
+                savePanelState();
+                return;
+            }
+            const sidebar = document.getElementById('site-search-sidebar-panel');
+            if (sidebar) {
+                const collapseBtn = sidebar.querySelector('.aes-sb-actions .aes-icon-btn:last-child');
+                if (collapseBtn) collapseBtn.click();
+            }
         }
     });
 }
