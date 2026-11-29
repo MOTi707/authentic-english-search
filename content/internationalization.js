@@ -7,5 +7,10 @@ var isChinese = navigator.language.toLowerCase().includes('zh');
 var i18n = {
     title: isChinese ? "一键指定站点" : "Quick Site Search",
     showMore: isChinese ? "显示更多 »" : "Show More »",
-    showLess: isChinese ? "收起 «" : "Show Less «"
+    showLess: isChinese ? "收起 «" : "Show Less «",
+    searchPlaceholder: isChinese ? "搜索" : "Search",
+    addSiteEmpty: isChinese ? "请输入站点名称和域名" : "Please enter both name and domain",
+    addSiteInvalid: isChinese ? "请输入有效的域名（如 cnn.com）" : "Please enter a valid domain (e.g. cnn.com)",
+    addSiteDuplicate: isChinese ? "该站点域名已存在" : "This domain already exists",
+    resultHighlight: isChinese ? "结果页高亮" : "Result highlight"
 };

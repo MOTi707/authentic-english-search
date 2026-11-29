@@ -1,7 +1,7 @@
 # Authentic English Search - 地道英语搜
 
 > 一键在权威外刊中查询单词/短语的真实用法，告别中式英语。
-> **当前版本 v1.3** · 更新于 2026-08-19
+> **当前版本 v1.3.2** · 更新于 2026-11-29
 
 ---
 
@@ -28,17 +28,17 @@
 | 功能 | 说明 |
 |------|------|
 | **一键限定权威站点** | 点击按钮即刻将搜索限定到 The Economist、BBC、纽约时报等 13 家刊物，无需手输 `site:` 语法 |
-| **多站点组合搜索** | 快捷按钮（1/2/3，固定左/中/右三个槽位）可在设置中勾选多家刊物，一次生成 `(site:A OR site:B)` 组合查询，一次搜遍多家 |
-| **快捷搜索模式** | 每个快捷按钮可配置「标题 / 现代」搜索模式（可多选），点击按钮时自动叠加 `intitle:` 与时间过滤 |
 | **标题限定（intitle）** | 只搜索标题中包含该词的页面，精准找到以该词为主题的深度文章 |
 | **现代内容过滤** | 默认过滤 2020 年以前的旧内容（起始年份可在设置中自定义），确保看到的是当下鲜活的用法 |
 | **全选模式** | 一键同时开启「标题限定 + 现代过滤」，最严格地锁定高质量结果 |
 | **快捷搜索框** | 面板内置搜索框，输入新词后按回车直接搜索，自动加引号精确匹配 |
-| **设置悬浮页** | 独立设置面板：关键词跳转开关、现代内容年份、添加/删除自定义站点、快捷按钮定制 |
+| **设置悬浮页** | 独立设置面板：关键词跳转开关、现代内容年份、添加/删除自定义站点 |
 | **自定义站点** | 可在设置中添加任意站点，支持拖拽排序、跨菜单移动 |
-| **拖拽排序** | 一级/二级菜单之间可互相拖动站点，顺序跨设备自动同步 |
+| **拖拽排序** | 一级/二级菜单之间可互相拖动站点，位置与顺序跨设备自动同步 |
 | **当前站点高亮** | 正在生效的站点按钮以蓝色边框高亮，一眼看出搜索限定范围 |
 | **关键词高亮** | 点击搜索结果链接后，浏览器自动滚动到目标词并高亮显示（仅作用于搜索结果区） |
+| **结果页高亮** | 在 Google 搜索结果中即时高亮当前查询的词/短语（基于 CSS Custom Highlight API） |
+| **划词右键直搜** | 在任意网页选中英文词组右键，可直达一级刊物或纯 Google 搜索（自动同步现代年份过滤） |
 | **中英文自动切换** | 根据浏览器语言自动显示中文或英文界面 |
 
 ---
@@ -73,11 +73,11 @@
 
 ## 内置刊物（13 家）
 
-**主面板（5 家）：**
-The Economist、BBC、Washington Post、Sixth Tone、SCMP
+**主面板（4 家）：**
+The Economist、BBC、Sixth Tone、SCMP
 
-**展开更多（8 家）：**
-Vox、The New York Times、Reuters、ABC News、The Atlantic、Wired、Smithsonian Magazine、Slate
+**展开更多（9 家）：**
+Vox、The New York Times、Reuters、ABC News、The Atlantic、Wired、Smithsonian Magazine、Slate、Washington Post
 
 ---
 
@@ -90,7 +90,8 @@ google.com / google.co.uk / google.co.jp / google.com.hk / google.com.tw / googl
 ## 项目结构
 
 ```
-├── manifest.json          # 扩展配置（content_scripts 按序加载 4 个 JS）
+├── manifest.json          # 扩展配置（MV3，含 Service Worker 与 content_scripts）
+├── background.js          # 后台 Service Worker（划词右键直搜菜单）
 ├── icons/                 # 扩展图标（16/48/128）
 └── content/
     ├── internationalization.js  # 多语言适配（语言检测 + 文案）

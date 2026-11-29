@@ -90,8 +90,8 @@ function createFloatingPanel() {
         text.innerText = site.name;
         btn.appendChild(text);
 
-        // 自定义站点添加删除按钮
-        if (isCustom) {
+        // 自定义站点添加删除按钮（无论当前位于哪个菜单）
+        if (isCustomSite(site.domain)) {
             const delBtn = document.createElement('span');
             delBtn.className = 'site-delete-btn';
             delBtn.innerText = '×';
@@ -103,22 +103,22 @@ function createFloatingPanel() {
 
     // ---- 5.3 拖拽移动逻辑 + 按钮重绘 ----
     // 站点拖动逻辑：同级别内部排序 + 一级↔二级↔自定义互相移动
+    const getContainerArr = c => c === 'primary' ? primarySites : c === 'secondary' ? secondarySites : customContainerSites;
+
     const moveSite = (fromContainer, toContainer, fromDomain, toDomain) => {
-        const getArr = c => c === 'primary' ? primarySites : c === 'secondary' ? secondarySites : customSites;
-        const fromArr = getArr(fromContainer);
-        const toArr = getArr(toContainer);
+        const fromArr = getContainerArr(fromContainer);
+        const toArr = getContainerArr(toContainer);
         const fromIdx = fromArr.findIndex(s => s.domain === fromDomain);
-        const toIdx = toArr.findIndex(s => s.domain === toDomain);
-        if (fromIdx === -1 || toIdx === -1) return;
+        if (fromIdx === -1) return;
+        const toIdx = toDomain ? toArr.findIndex(s => s.domain === toDomain) : toArr.length;
+        if (toDomain && toIdx === -1) return;
         const [moved] = fromArr.splice(fromIdx, 1);
-        // 插入到目标元素之前（与顶部指示线语义一致）
-        const insertIdx = (fromContainer === toContainer && fromIdx < toIdx) ? toIdx - 1 : toIdx;
+        const insertIdx = (fromContainer === toContainer && toDomain && fromIdx < toIdx) ? toIdx - 1 : toIdx;
         toArr.splice(insertIdx, 0, moved);
         renderSiteButtons();
         renderSecondaryCustomButtons();
         renderCustomSitesList();
         saveSiteOrder();
-        saveCustomSites();
         dragSrcDomain = null;
         dragSrcContainer = null;
     };
@@ -126,12 +126,9 @@ function createFloatingPanel() {
     // 重绘一级/二级站点按钮（保持二级菜单内原有元素顺序）
     const renderSiteButtons = () => {
         panel.querySelectorAll('.site-search-btn[data-drag-container="primary"]').forEach(b => b.remove());
-        // 一级按钮插到快捷搜索容器之前，保持「快捷按钮紧贴搜索框上方」的布局
-        const primaryRef = quickSearchContainer || searchInput;
-        primarySites.forEach(s => panel.insertBefore(createBtnDOM(s, 'primary'), primaryRef));
+        primarySites.forEach(s => panel.insertBefore(createBtnDOM(s, 'primary'), searchInput));
         moreContainer.querySelectorAll('.site-search-btn[data-drag-container="secondary"]').forEach(b => b.remove());
-        // 插入到二级菜单中第一个非二级站点元素之前（自定义站点/设置按钮/设置页）
-        const refNode = moreContainer.firstChild;
+        const refNode = moreContainer.querySelector('[data-drag-container="custom"]') || settingsBtn;
         secondarySites.forEach(s => moreContainer.insertBefore(createBtnDOM(s, 'secondary'), refNode));
     };
 
@@ -141,7 +138,7 @@ function createFloatingPanel() {
     const searchInput = document.createElement('input');
     searchInput.type = 'text';
     searchInput.className = 'site-search-input';
-    searchInput.placeholder = "搜索";
+    searchInput.placeholder = i18n.searchPlaceholder;
     searchInput.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') handleNewSearch(searchInput.value.trim());
     });
@@ -179,7 +176,24 @@ function createFloatingPanel() {
     secondarySites.forEach(site => moreContainer.appendChild(createBtnDOM(site, 'secondary')));
 
     // 自定义站点（搜索按钮）
-    customSites.forEach(site => moreContainer.appendChild(createBtnDOM(site, 'custom')));
+    customContainerSites.forEach(site => moreContainer.appendChild(createBtnDOM(site, 'custom')));
+
+    // 允许拖放到空的一级/二级容器
+    const bindEmptyDropTarget = (el, targetContainer, canAccept) => {
+        el.addEventListener('dragover', (e) => {
+            if (!dragSrcDomain || !canAccept()) return;
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+        });
+        el.addEventListener('drop', (e) => {
+            if (!dragSrcDomain || !canAccept()) return;
+            if (e.target.closest('.site-search-btn[data-domain]')) return;
+            e.preventDefault();
+            moveSite(dragSrcContainer, targetContainer, dragSrcDomain, null);
+        });
+    };
+    bindEmptyDropTarget(panel, 'primary', () => primarySites.length === 0);
+    bindEmptyDropTarget(moreContainer, 'secondary', () => secondarySites.length === 0);
 
     // 设置按钮（二级菜单底部）
     const settingsBtn = document.createElement('button');
@@ -188,52 +202,7 @@ function createFloatingPanel() {
     settingsBtn.innerText = isChinese ? '设置' : 'Settings';
     moreContainer.appendChild(settingsBtn);
 
-    // ---- 5.7 快捷搜索按钮（一级菜单搜索输入框上方，1/2/3 快速搜索） ----
-    const quickSearchContainer = document.createElement('div');
-    quickSearchContainer.className = 'quick-search-container';
-    quickSearchContainer.id = 'site-search-quick-container';
-    panel.insertBefore(quickSearchContainer, searchInput);
-
-    const renderQuickSearchButtons = () => {
-        quickSearchContainer.innerHTML = '';
-        const allSites = getAllSites();
-        const activeDomains = getActiveSiteDomains();
-        // 固定渲染 3 个槽位：左 / 中 / 右；未分配的用不可见占位保持布局
-        for (let idx = 0; idx < 3; idx++) {
-            const slot = quickSearchSlots[idx] || [];
-            const validSites = slot.filter(s => allSites.some(a => a.domain === s.domain));
-            const btn = document.createElement('button');
-            btn.type = 'button';
-            btn.dataset.slot = String(idx);
-            if (!validSites.length) {
-                btn.className = 'quick-search-btn quick-slot-placeholder';
-                btn.disabled = true;
-                btn.tabIndex = -1;
-                quickSearchContainer.appendChild(btn);
-                continue;
-            }
-            // 每个槽位固定配色：1 红 / 2 黑 / 3 蓝（NPR 色调）
-            btn.className = 'quick-search-btn quick-slot-' + idx;
-            // 当组合内的所有站点都已在当前 URL 生效，且模式匹配时，视为激活高亮
-            const slotDomains = validSites.map(s => s.domain.toLowerCase());
-            const allActive = slotDomains.length > 0 && slotDomains.every(d => activeDomains.includes(d));
-            const mode = quickButtonModes[idx] || '';
-            let modeOk = true;
-            if (mode === 'title') modeOk = isTitleSearchActive();
-            else if (mode === 'modern') modeOk = isTimeFilterActive();
-            else if (mode === 'both') modeOk = isTitleSearchActive() && isTimeFilterActive();
-            if (allActive && modeOk) btn.classList.add('site-active');
-            btn.innerText = String(idx + 1); // 始终显示编号 1/2/3
-            const names = validSites.map(s => s.name).join(' + ');
-            btn.title = isChinese
-                ? `组合搜索：${names}`
-                : `Combined: ${names}`;
-            quickSearchContainer.appendChild(btn);
-        }
-    };
-    renderQuickSearchButtons();
-
-    // ---- 5.8 设置悬浮页 ----
+    // ---- 5.7 设置悬浮页 ----
     const settingsPanel = document.createElement('div');
     settingsPanel.id = 'site-search-settings-panel';
 
@@ -255,27 +224,53 @@ function createFloatingPanel() {
     settingsHeader.appendChild(settingsCloseBtn);
     settingsPanel.appendChild(settingsHeader);
 
+    // 开关行构造辅助函数
+    const createSwitchRow = (labelText, toggleId, initialOn, onChange) => {
+        const row = document.createElement('div');
+        row.className = 'setting-row';
+        const label = document.createElement('span');
+        label.className = 'setting-label';
+        label.innerText = labelText;
+        const toggle = document.createElement('button');
+        toggle.className = 'switch-toggle' + (initialOn ? ' switch-on' : '');
+        toggle.id = toggleId;
+        toggle.setAttribute('role', 'switch');
+        toggle.setAttribute('aria-checked', initialOn ? 'true' : 'false');
+        let state = initialOn;
+        toggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            state = !state;
+            toggle.classList.toggle('switch-on', state);
+            toggle.setAttribute('aria-checked', state ? 'true' : 'false');
+            onChange(state);
+        });
+        row.appendChild(label);
+        row.appendChild(toggle);
+        return row;
+    };
+
     // 关键词跳转开关
-    const settingRow = document.createElement('div');
-    settingRow.className = 'setting-row';
-    const settingLabel = document.createElement('span');
-    settingLabel.className = 'setting-label';
-    settingLabel.innerText = isChinese ? '关键词跳转' : 'Keyword jump';
-    const keywordToggle = document.createElement('button');
-    keywordToggle.className = 'switch-toggle' + (keywordJumpEnabled ? ' switch-on' : '');
-    keywordToggle.id = 'site-search-keyword-toggle';
-    keywordToggle.setAttribute('role', 'switch');
-    keywordToggle.setAttribute('aria-checked', keywordJumpEnabled ? 'true' : 'false');
-    keywordToggle.addEventListener('click', (e) => {
-        e.stopPropagation();
-        keywordJumpEnabled = !keywordJumpEnabled;
-        keywordToggle.classList.toggle('switch-on', keywordJumpEnabled);
-        keywordToggle.setAttribute('aria-checked', keywordJumpEnabled ? 'true' : 'false');
-        saveKeywordJumpSetting();
-    });
-    settingRow.appendChild(settingLabel);
-    settingRow.appendChild(keywordToggle);
-    settingsPanel.appendChild(settingRow);
+    settingsPanel.appendChild(createSwitchRow(
+        isChinese ? '关键词跳转' : 'Keyword jump',
+        'site-search-keyword-toggle',
+        keywordJumpEnabled,
+        (next) => {
+            keywordJumpEnabled = next;
+            saveKeywordJumpSetting();
+        }
+    ));
+
+    // 结果页高亮开关
+    settingsPanel.appendChild(createSwitchRow(
+        i18n.resultHighlight,
+        'site-search-highlight-toggle',
+        resultHighlightEnabled,
+        (next) => {
+            resultHighlightEnabled = next;
+            saveResultHighlightSetting();
+            applyResultHighlight();
+        }
+    ));
 
     // 现代内容起始年份
     const modernRow = document.createElement('div');
@@ -305,106 +300,6 @@ function createFloatingPanel() {
     modernRow.appendChild(modernInput);
     settingsPanel.appendChild(modernRow);
 
-    // 快捷搜索定制（1/2/3 号按钮：模式 + 站点多选），默认收起，点击展开按钮后才显示
-    let quickSettingsExpanded = false;
-    const quickSettingsContainer = document.createElement('div');
-    quickSettingsContainer.id = 'site-search-quick-settings';
-    quickSettingsContainer.style.display = 'none';
-
-    const renderQuickSearchSettings = () => {
-        quickSettingsContainer.innerHTML = '';
-        const allSites = getAllSites();
-        quickSearchSlots.forEach((slot, idx) => {
-            // 级联显示：上一栏未设置时隐藏当前栏（按钮 1 始终显示）
-            if (idx > 0 && !quickSearchSlots[idx - 1].length) return;
-            const section = document.createElement('div');
-            section.className = 'quick-setting-section';
-            const header = document.createElement('div');
-            header.className = 'quick-setting-header';
-            header.innerText = `${isChinese ? '按钮' : 'Btn'} ${idx + 1}`;
-            section.appendChild(header);
-            // 搜索模式：标题 / 现代（可多选，样式与一级页面按钮组一致）
-            const modeRow = document.createElement('div');
-            modeRow.className = 'quick-setting-mode-row';
-            const modeGroup = document.createElement('div');
-            modeGroup.className = 'btn-group quick-setting-mode-group';
-            const isModeOn = (m, part) => m === part || m === 'both';
-            const syncModeBtns = () => {
-                const m = quickButtonModes[idx] || '';
-                titleModeBtn.classList.toggle('time-filter-active', isModeOn(m, 'title'));
-                modernModeBtn.classList.toggle('time-filter-active', isModeOn(m, 'modern'));
-            };
-            const titleModeBtn = document.createElement('button');
-            titleModeBtn.type = 'button';
-            titleModeBtn.className = 'site-search-btn';
-            titleModeBtn.innerText = isChinese ? '标题' : 'Title';
-            titleModeBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                const m = quickButtonModes[idx] || '';
-                const titleOn = isModeOn(m, 'title');
-                const modernOn = isModeOn(m, 'modern');
-                const next = titleOn ? (modernOn ? 'modern' : '') : (modernOn ? 'both' : 'title');
-                quickButtonModes[idx] = next;
-                saveQuickSearchSlots();
-                renderQuickSearchButtons();
-                syncModeBtns();
-            });
-            const modernModeBtn = document.createElement('button');
-            modernModeBtn.type = 'button';
-            modernModeBtn.className = 'site-search-btn';
-            modernModeBtn.innerText = isChinese ? '现代' : 'Modern';
-            modernModeBtn.addEventListener('click', (e) => {
-                e.stopPropagation();
-                const m = quickButtonModes[idx] || '';
-                const titleOn = isModeOn(m, 'title');
-                const modernOn = isModeOn(m, 'modern');
-                const next = modernOn ? (titleOn ? 'title' : '') : (titleOn ? 'both' : 'modern');
-                quickButtonModes[idx] = next;
-                saveQuickSearchSlots();
-                renderQuickSearchButtons();
-                syncModeBtns();
-            });
-            modeGroup.appendChild(titleModeBtn);
-            modeGroup.appendChild(modernModeBtn);
-            syncModeBtns();
-            modeRow.appendChild(modeGroup);
-            section.appendChild(modeRow);
-            // 站点选择卡片（复用一级页面按钮样式，紧凑版）
-            const sitesWrap = document.createElement('div');
-            sitesWrap.className = 'quick-setting-sites';
-            allSites.forEach(site => {
-                const card = document.createElement('button');
-                card.type = 'button';
-                card.className = 'site-search-btn quick-setting-site-card';
-                if (slot.some(s => s.domain === site.domain)) card.classList.add('site-active');
-                const icon = document.createElement('img');
-                icon.className = 'site-icon quick-setting-site-icon';
-                icon.alt = '';
-                loadIconWithCache(site.domain, icon);
-                card.appendChild(icon);
-                const text = document.createElement('span');
-                text.innerText = site.name;
-                card.appendChild(text);
-                card.addEventListener('click', (e) => {
-                    e.stopPropagation();
-                    const existing = quickSearchSlots[idx].findIndex(s => s.domain === site.domain);
-                    if (existing === -1) {
-                        quickSearchSlots[idx].push({ name: site.name, domain: site.domain });
-                        card.classList.add('site-active');
-                    } else {
-                        quickSearchSlots[idx].splice(existing, 1);
-                        card.classList.remove('site-active');
-                    }
-                    saveQuickSearchSlots();
-                    renderQuickSearchButtons();
-                });
-                sitesWrap.appendChild(card);
-            });
-            section.appendChild(sitesWrap);
-            quickSettingsContainer.appendChild(section);
-        });
-    };
-
     // + 添加站点按钮
     const addSiteBtn = document.createElement('button');
     addSiteBtn.className = 'site-search-btn toggle-btn';
@@ -424,14 +319,64 @@ function createFloatingPanel() {
     domainInput.type = 'text';
     domainInput.className = 'site-search-input';
     domainInput.placeholder = isChinese ? '域名 (如 cnn.com)' : 'Domain (e.g. cnn.com)';
+    const addFormError = document.createElement('div');
+    addFormError.className = 'add-site-error';
+    addFormError.style.display = 'none';
     const confirmBtn = document.createElement('button');
     confirmBtn.className = 'site-search-btn toggle-btn';
     confirmBtn.innerText = isChinese ? '确认添加' : 'Add';
     const cancelBtn = document.createElement('button');
     cancelBtn.className = 'site-search-btn';
     cancelBtn.innerText = isChinese ? '取消' : 'Cancel';
+
+    const clearFormError = () => {
+        addFormError.style.display = 'none';
+        addFormError.innerText = '';
+    };
+    const submitAddSiteForm = () => {
+        const res = addCustomSite(nameInput.value, domainInput.value);
+        if (res.ok) {
+            const addedSite = customSites[customSites.length - 1];
+            customContainerSites.push(addedSite);
+            saveSiteOrder();
+            nameInput.value = '';
+            domainInput.value = '';
+            clearFormError();
+            addForm.style.display = 'none';
+            renderSecondaryCustomButtons();
+            renderCustomSitesList();
+        } else {
+            const msgMap = {
+                empty: i18n.addSiteEmpty,
+                invalid: i18n.addSiteInvalid,
+                duplicate: i18n.addSiteDuplicate
+            };
+            addFormError.innerText = msgMap[res.reason] || i18n.addSiteInvalid;
+            addFormError.style.display = 'block';
+        }
+    };
+    const cancelAddSiteForm = () => {
+        addForm.style.display = 'none';
+        nameInput.value = '';
+        domainInput.value = '';
+        clearFormError();
+    };
+    [nameInput, domainInput].forEach(input => {
+        input.addEventListener('input', clearFormError);
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                submitAddSiteForm();
+            } else if (e.key === 'Escape') {
+                e.preventDefault();
+                cancelAddSiteForm();
+            }
+        });
+    });
+
     addForm.appendChild(nameInput);
     addForm.appendChild(domainInput);
+    addForm.appendChild(addFormError);
     const formBtns = document.createElement('div');
     formBtns.className = 'form-btn-group';
     formBtns.appendChild(confirmBtn);
@@ -442,27 +387,6 @@ function createFloatingPanel() {
     const customList = document.createElement('div');
     customList.id = 'site-search-custom-list';
     settingsPanel.appendChild(customList);
-
-    // 快捷按钮自定义（模式 + 站点多选）放在“+ 添加站点”下方
-    const quickSettingsToggle = document.createElement('div');
-    quickSettingsToggle.className = 'quick-settings-toggle';
-    const toggleTitle = document.createElement('span');
-    toggleTitle.className = 'quick-settings-toggle-title';
-    toggleTitle.innerText = isChinese ? '快捷搜索定制' : 'Quick search customize';
-    const toggleState = document.createElement('span');
-    toggleState.className = 'quick-settings-toggle-state';
-    toggleState.innerText = isChinese ? '展开' : 'Expand';
-    quickSettingsToggle.appendChild(toggleTitle);
-    quickSettingsToggle.appendChild(toggleState);
-    quickSettingsToggle.addEventListener('click', () => {
-        quickSettingsExpanded = !quickSettingsExpanded;
-        quickSettingsContainer.style.display = quickSettingsExpanded ? 'block' : 'none';
-        toggleState.innerText = quickSettingsExpanded
-            ? (isChinese ? '收起' : 'Collapse')
-            : (isChinese ? '展开' : 'Expand');
-    });
-    settingsPanel.appendChild(quickSettingsToggle);
-    settingsPanel.appendChild(quickSettingsContainer);
 
     // 渲染设置页内的自定义站点列表
     const renderCustomSitesList = () => {
@@ -490,9 +414,11 @@ function createFloatingPanel() {
             delBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
                 removeCustomSite(site.domain);
-                renderCustomSitesList();
+                const cIdx = customContainerSites.findIndex(s => s.domain === site.domain);
+                if (cIdx !== -1) customContainerSites.splice(cIdx, 1);
+                renderSiteButtons();
                 renderSecondaryCustomButtons();
-                renderQuickSearchButtons();
+                renderCustomSitesList();
             });
             row.appendChild(delBtn);
             customList.appendChild(row);
@@ -502,11 +428,11 @@ function createFloatingPanel() {
     // 渲染二级菜单中的自定义站点搜索按钮（保持在设置按钮之前）
     const renderSecondaryCustomButtons = () => {
         moreContainer.querySelectorAll('[data-drag-container="custom"]').forEach(b => b.remove());
-        customSites.forEach(s => moreContainer.insertBefore(createBtnDOM(s, 'custom'), settingsBtn));
+        customContainerSites.forEach(s => moreContainer.insertBefore(createBtnDOM(s, 'custom'), settingsBtn));
     };
 
     // ---- 5.9 组装与事件委托 ----
-    moreContainer.appendChild(settingsPanel);
+    panel.appendChild(settingsPanel);
     renderCustomSitesList();
 
     const toggleBtn = document.createElement('button');
@@ -532,65 +458,49 @@ function createFloatingPanel() {
         }
         if (e.target.closest('#site-search-toggle-btn')) {
             const isHidden = moreContainer.style.display === '' || moreContainer.style.display === 'none';
+            if (isHidden) settingsPanel.classList.remove('settings-visible');
             moreContainer.style.display = isHidden ? 'flex' : 'none';
             toggleBtn.innerText = isHidden ? i18n.showLess : i18n.showMore;
             return;
         }
         if (e.target.closest('#site-search-settings-btn')) {
-            // 打开/关闭设置悬浮页
+            // 打开设置悬浮页时自动收起二级菜单，避免三级面板横向叠加溢出
             const isVisible = settingsPanel.classList.toggle('settings-visible');
             if (isVisible) {
+                moreContainer.style.display = 'none';
+                toggleBtn.innerText = i18n.showMore;
                 renderCustomSitesList();
-                renderQuickSearchSettings();
             }
             return;
         }
         if (e.target.closest('#site-search-add-btn')) {
             const isFormHidden = addForm.style.display === 'none';
             addForm.style.display = isFormHidden ? 'flex' : 'none';
-            if (isFormHidden) nameInput.focus();
-            return;
-        }
-        if (e.target.closest('.add-site-form .toggle-btn')) {
-            // 确认添加
-            const success = addCustomSite(nameInput.value, domainInput.value);
-            if (success) {
-                nameInput.value = '';
-                domainInput.value = '';
-                addForm.style.display = 'none';
-                renderSecondaryCustomButtons();
-                renderCustomSitesList();
+            if (isFormHidden) {
+                clearFormError();
+                nameInput.focus();
             }
             return;
         }
+        if (e.target.closest('.add-site-form .toggle-btn')) {
+            submitAddSiteForm();
+            return;
+        }
         if (e.target.closest('.add-site-form .site-search-btn:not(.toggle-btn)')) {
-            // 取消
-            addForm.style.display = 'none';
-            nameInput.value = '';
-            domainInput.value = '';
+            cancelAddSiteForm();
             return;
         }
         if (e.target.closest('.site-delete-btn')) {
             // 删除自定义站点
             const delSiteBtn = e.target.closest('.site-search-btn');
             if (delSiteBtn && delSiteBtn.dataset.domain) {
-                removeCustomSite(delSiteBtn.dataset.domain);
-                delSiteBtn.remove();
+                const domain = delSiteBtn.dataset.domain;
+                removeCustomSite(domain);
+                const cIdx = customContainerSites.findIndex(s => s.domain === domain);
+                if (cIdx !== -1) customContainerSites.splice(cIdx, 1);
+                renderSiteButtons();
+                renderSecondaryCustomButtons();
                 renderCustomSitesList();
-                renderQuickSearchButtons();
-            }
-            return;
-        }
-        const quickBtn = e.target.closest('.quick-search-btn');
-        if (quickBtn && quickBtn.dataset.slot) {
-            // 组合搜索：把该按钮分配的所有站点用 OR 组合，并按模式叠加标题/现代过滤
-            const slotIdx = parseInt(quickBtn.dataset.slot, 10);
-            const slot = quickSearchSlots[slotIdx];
-            if (slot && slot.length) {
-                const domains = slot
-                    .filter(s => getAllSites().some(a => a.domain === s.domain))
-                    .map(s => s.domain);
-                if (domains.length) appendSitesToSearch(domains, quickButtonModes[slotIdx] || '');
             }
             return;
         }
@@ -612,10 +522,11 @@ async function init() {
     await loadSiteOrder();
     await loadPanelState();
     await loadKeywordJumpSetting();
+    await loadResultHighlightSetting();
     await loadModernYearSetting();
-    await loadQuickSearchSlots();
     createFloatingPanel();
     enableAutoHighlight();
+    enableResultHighlight();
     enableShortcut();
     let timeout = null;
     const observer = new MutationObserver(() => {
@@ -624,7 +535,7 @@ async function init() {
             if (!document.getElementById('site-search-floating-panel')) createFloatingPanel();
         }, 300);
     });
-    observer.observe(document.body, { childList: true, subtree: true });
+    observer.observe(document.body, { childList: true });
 }
 
 init().catch(console.error);
