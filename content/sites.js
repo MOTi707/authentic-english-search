@@ -30,7 +30,6 @@ var panelExpanded = true;
 var sidebarExpanded = true;
 var uiMode = 'sidebar'; // 'sidebar' | 'floating'
 var keywordJumpEnabled = true;
-var resultHighlightEnabled = true;
 var modernYear = 2020;
 
 async function getSettingWithFallback(key) {
@@ -87,17 +86,6 @@ async function loadKeywordJumpSetting() {
 function saveKeywordJumpSetting() {
     try {
         chrome.storage.sync.set({ keywordJumpEnabled: keywordJumpEnabled });
-    } catch (e) {}
-}
-
-async function loadResultHighlightSetting() {
-    const val = await getSettingWithFallback('resultHighlightEnabled');
-    if (typeof val === 'boolean') resultHighlightEnabled = val;
-}
-
-function saveResultHighlightSetting() {
-    try {
-        chrome.storage.sync.set({ resultHighlightEnabled: resultHighlightEnabled });
     } catch (e) {}
 }
 

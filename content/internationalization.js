@@ -12,7 +12,6 @@ var i18n = {
     addSiteEmpty: isChinese ? "请输入站点名称和域名" : "Please enter both name and domain",
     addSiteInvalid: isChinese ? "请输入有效的域名（如 cnn.com）" : "Please enter a valid domain (e.g. cnn.com)",
     addSiteDuplicate: isChinese ? "该站点域名已存在" : "This domain already exists",
-    resultHighlight: isChinese ? "结果页高亮" : "Result highlight",
     displayMode: isChinese ? "显示模式" : "Display mode",
     modeFloating: isChinese ? "悬浮窗" : "Floating",
     modeSidebar: isChinese ? "右侧栏" : "Sidebar",

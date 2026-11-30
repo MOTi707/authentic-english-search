@@ -189,18 +189,6 @@ function createSettingsBody({ onModeChange, onSitesChanged }) {
         }
     ));
 
-    // 结果页高亮开关
-    wrap.appendChild(createSwitchRow(
-        i18n.resultHighlight,
-        'site-search-highlight-toggle',
-        resultHighlightEnabled,
-        (next) => {
-            resultHighlightEnabled = next;
-            saveResultHighlightSetting();
-            applyResultHighlight();
-        }
-    ));
-
     // 现代内容起始年份
     const modernRow = document.createElement('div');
     modernRow.className = 'setting-row';
@@ -906,11 +894,9 @@ async function init() {
     await loadSidebarState();
     await loadUiModeSetting();
     await loadKeywordJumpSetting();
-    await loadResultHighlightSetting();
     await loadModernYearSetting();
     mountActiveUI();
     enableAutoHighlight();
-    enableResultHighlight();
     enableShortcut();
 
     let domTimer = null;

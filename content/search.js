@@ -223,68 +223,6 @@ function getHighlightKeyword() {
     return stripSiteFilters(raw).replace(/intitle:/gi, '').replace(/^"|"$/g, '').trim();
 }
 
-function applyResultHighlight() {
-    if (typeof CSS === 'undefined' || !CSS.highlights) return;
-    if (!resultHighlightEnabled) {
-        CSS.highlights.delete('aes-keyword');
-        return;
-    }
-    const rso = document.getElementById('rso');
-    const query = getHighlightKeyword();
-    if (!rso || !query) {
-        CSS.highlights.delete('aes-keyword');
-        return;
-    }
-
-    const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const startBound = /^[A-Za-z0-9_]/.test(query) ? '(?<![A-Za-z0-9_])' : '';
-    const endBound = /[A-Za-z0-9_]$/.test(query) ? '(?![A-Za-z0-9_])' : '';
-    const regex = new RegExp(`${startBound}${escaped}${endBound}`, 'gi');
-
-    const walker = document.createTreeWalker(rso, NodeFilter.SHOW_TEXT, {
-        acceptNode(node) {
-            const parent = node.parentElement;
-            if (!parent) return NodeFilter.FILTER_REJECT;
-            const tag = parent.tagName;
-            if (tag === 'SCRIPT' || tag === 'STYLE' || tag === 'NOSCRIPT' || tag === 'TEXTAREA' || tag === 'INPUT') {
-                return NodeFilter.FILTER_REJECT;
-            }
-            return node.nodeValue && node.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
-        }
-    });
-
-    const ranges = [];
-    let current;
-    while ((current = walker.nextNode())) {
-        regex.lastIndex = 0;
-        let match;
-        while ((match = regex.exec(current.nodeValue)) !== null) {
-            const range = new Range();
-            range.setStart(current, match.index);
-            range.setEnd(current, match.index + match[0].length);
-            ranges.push(range);
-        }
-    }
-
-    if (ranges.length) {
-        CSS.highlights.set('aes-keyword', new Highlight(...ranges));
-    } else {
-        CSS.highlights.delete('aes-keyword');
-    }
-}
-
-function enableResultHighlight() {
-    applyResultHighlight();
-    const rso = document.getElementById('rso');
-    if (!rso) return;
-    let timer = null;
-    const rsoObserver = new MutationObserver(() => {
-        if (timer) clearTimeout(timer);
-        timer = setTimeout(applyResultHighlight, 200);
-    });
-    rsoObserver.observe(rso, { childList: true, subtree: true });
-}
-
 function enableAutoHighlight() {
     document.addEventListener('click', function(e) {
         if (!keywordJumpEnabled) return;
