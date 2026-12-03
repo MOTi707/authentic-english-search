@@ -669,7 +669,7 @@ function createSidebarPanel(openSettingsOnMount = false) {
     searchWrap.appendChild(clearBtn);
     mainView.appendChild(searchWrap);
 
-    // 过滤药丸条：[ 标题匹配 ] [ 现代匹配 ] [ 精准匹配 ] [ ↺ ]
+    // 过滤药丸条：[ 标题匹配 ] [ 现代匹配 ] [ 全选 ] [ ↺ ]
     const filterBar = document.createElement('div');
     filterBar.className = 'aes-filter-bar';
 
@@ -689,7 +689,7 @@ function createSidebarPanel(openSettingsOnMount = false) {
     const preciseChip = document.createElement('button');
     preciseChip.type = 'button';
     preciseChip.className = 'aes-chip select-all-btn';
-    preciseChip.innerText = i18n.preciseMatch;
+    preciseChip.innerText = i18n.selectAll;
     if (isTitleSearchActive() && isTimeFilterActive()) preciseChip.classList.add('time-filter-active');
 
     const resetBtn = document.createElement('button');
@@ -879,6 +879,7 @@ function unmountAllPanels() {
 
 function mountActiveUI(openSettingsOnMount = false) {
     unmountAllPanels();
+    if (!isAllSearchTab()) return;
     if (uiMode === 'sidebar') {
         createSidebarPanel(openSettingsOnMount);
     } else {
@@ -899,20 +900,40 @@ async function init() {
     enableAutoHighlight();
     enableShortcut();
 
+    const syncPanelWithTab = () => {
+        const hasActive = document.getElementById('site-search-floating-panel')
+            || document.getElementById('site-search-sidebar-panel');
+        if (!isAllSearchTab()) {
+            if (hasActive) unmountAllPanels();
+            return;
+        }
+        if (!hasActive) mountActiveUI();
+    };
+
     let domTimer = null;
-    const observer = new MutationObserver(() => {
+    const scheduleSync = () => {
         if (domTimer) clearTimeout(domTimer);
-        domTimer = setTimeout(() => {
-            const hasActive = document.getElementById('site-search-floating-panel')
-                || document.getElementById('site-search-sidebar-panel');
-            if (!hasActive) mountActiveUI();
-        }, 300);
-    });
+        domTimer = setTimeout(syncPanelWithTab, 250);
+    };
+
+    const observer = new MutationObserver(scheduleSync);
     observer.observe(document.body, { childList: true });
+    const rcntParent = document.getElementById('rcnt')?.parentElement;
+    if (rcntParent && rcntParent !== document.body) {
+        observer.observe(rcntParent, { childList: true });
+    }
+
+    window.addEventListener('popstate', scheduleSync);
+    window.navigation?.addEventListener('navigatesuccess', scheduleSync);
+    document.addEventListener('click', (e) => {
+        if (e.target.closest('[role="navigation"], #hdtb')) {
+            setTimeout(syncPanelWithTab, 250);
+        }
+    });
 
     let resizeTimer = null;
     window.addEventListener('resize', () => {
-        if (uiMode !== 'sidebar') return;
+        if (uiMode !== 'sidebar' || !isAllSearchTab()) return;
         if (resizeTimer) clearTimeout(resizeTimer);
         resizeTimer = setTimeout(() => {
             const shouldUseSidebar = canMountSidebar();

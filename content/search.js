@@ -65,20 +65,42 @@ function isTimeFilterActive() {
     return false;
 }
 
-// 读取当前 URL 中已激活的 site: 域名（与"现代"按钮同色高亮选中站点用）
+// 读取当前 URL 中已激活的 site: 域名（排除 -site: 排除写法）
 function getActiveSiteDomain() {
     const urlParams = new URLSearchParams(window.location.search);
     const q = urlParams.get('q') || '';
-    const m = q.match(/site:([^\s"()]+)/i);
+    const m = q.match(/(?:^|[\s(])site:([^\s"()]+)/i);
     return m ? m[1].toLowerCase() : null;
 }
 
-// 读取当前 URL 中所有已激活的 site: 域名（组合搜索高亮用）
-function getActiveSiteDomains() {
-    const urlParams = new URLSearchParams(window.location.search);
-    const q = urlParams.get('q') || '';
-    const matches = q.match(/site:([^\s"()]+)/gi) || [];
-    return matches.map(m => m.replace(/site:/i, '').toLowerCase());
+// 若用户在插件面板输入框内修改/输入了新词，优先使用面板中的词
+function getPanelEditedKeyword() {
+    const panelInput = document.querySelector('#site-search-sidebar-panel .aes-sb-search-input, #site-search-floating-panel .site-search-input');
+    if (!panelInput) return { keyword: null, fromPanel: false };
+    const panelVal = panelInput.value.trim();
+    if (!panelVal || panelVal === getHighlightKeyword()) {
+        return { keyword: null, fromPanel: false };
+    }
+    return { keyword: panelVal, fromPanel: true };
+}
+
+// 仅在 Google 搜索「全部」选项卡显示插件，过滤图片/视频/新闻/购物/AI 等其他标签页
+function isAllSearchTab() {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('tbm') || params.get('udm') || params.get('vsrid') || params.get('lns_mode')) {
+        return false;
+    }
+    const activeTab = document.querySelector(
+        '#hdtb [aria-current="page"], #hdtb [aria-selected="true"], [role="navigation"] [aria-current="page"], [role="navigation"] [aria-selected="true"]'
+    );
+    if (activeTab) {
+        const text = (activeTab.textContent || '').trim().toLowerCase();
+        const allLabels = ['全部', 'all', '所有', 'すべて', 'alle', 'tous'];
+        if (text && !allLabels.includes(text)) {
+            return false;
+        }
+    }
+    return true;
 }
 
 // 修改起始年份后，将已激活的 URL 过滤参数同步为新年份（不触发跳转）
@@ -113,7 +135,8 @@ function toggleSelectAll() {
     const url = new URL(window.location.href);
     const val = searchBox.value.trim();
     const sitePart = buildSitePart(extractSiteDomains(val));
-    let core = stripSiteFilters(val).replace(/intitle:/gi, '').trim();
+    const { keyword: panelKeyword, fromPanel } = getPanelEditedKeyword();
+    let core = (fromPanel ? panelKeyword : stripSiteFilters(val)).replace(/intitle:/gi, '').trim();
     
     if (titleActive && timeActive) {
         // 全部关闭
@@ -143,7 +166,8 @@ function toggleTitleSearch() {
     if (!val) return;
     
     const sitePart = buildSitePart(extractSiteDomains(val));
-    let core = stripSiteFilters(val).replace(/intitle:/gi, '').trim();
+    const { keyword: panelKeyword, fromPanel } = getPanelEditedKeyword();
+    let core = (fromPanel ? panelKeyword : stripSiteFilters(val)).replace(/intitle:/gi, '').trim();
     
     if (!/intitle:/i.test(val) && core) {
         if (/\s/.test(core) && !/^".+"$/.test(core)) core = `"${core}"`;
@@ -177,7 +201,12 @@ function handleNewSearch(newKeyword) {
 function appendSiteToSearch(domain) {
     const searchBox = document.querySelector('textarea[name="q"], input[name="q"]');
     if (!searchBox) return;
-    const val = stripSiteFilters(searchBox.value);
+    const { keyword: panelKeyword, fromPanel } = getPanelEditedKeyword();
+    let val = fromPanel ? panelKeyword : stripSiteFilters(searchBox.value);
+    if (fromPanel && val && isTitleSearchActive() && !/^intitle:/i.test(val)) {
+        const quoted = /\s/.test(val) && !/^".+"$/.test(val) ? `"${val}"` : val;
+        val = `intitle:${quoted}`;
+    }
     searchBox.value = val ? `${val} site:${domain}` : `site:${domain}`;
     submitSearchForm(searchBox);
 }
@@ -225,7 +254,7 @@ function getHighlightKeyword() {
 
 function enableAutoHighlight() {
     document.addEventListener('click', function(e) {
-        if (!keywordJumpEnabled) return;
+        if (!keywordJumpEnabled || !isAllSearchTab()) return;
         const targetLink = e.target.closest('a');
         // 仅作用于搜索结果区（#rso）内的链接，避免干扰页面其他链接
         if (targetLink && targetLink.href && targetLink.href.startsWith('http') && targetLink.closest('#rso')) {

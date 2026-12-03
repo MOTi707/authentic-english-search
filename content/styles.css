@@ -437,7 +437,8 @@
 }
 
 #site-search-sidebar-panel {
-    width: 380px;
+    width: 100%;
+    max-width: 380px;
     box-sizing: border-box;
     background-color: #ffffff;
     border: 1px solid #dadce0;

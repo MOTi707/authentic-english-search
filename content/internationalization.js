@@ -18,7 +18,7 @@ var i18n = {
     moreSites: isChinese ? "更多站点" : "More sites",
     titleMatch: isChinese ? "标题匹配" : "Title match",
     modernMatch: isChinese ? "现代匹配" : "Modern match",
-    preciseMatch: isChinese ? "精准匹配" : "Precise match",
+    selectAll: isChinese ? "全选" : "All",
     resetFilters: isChinese ? "重置所有过滤条件" : "Reset filters",
     clearSearch: isChinese ? "清空" : "Clear",
     back: isChinese ? "← 返回" : "← Back",
