@@ -1,7 +1,11 @@
+<a id="chinese"></a>
+
 # Authentic English Search - 地道英语搜
 
 > 一键在权威外刊中查询单词/短语的真实用法，告别中式英语。
 > **当前版本 v1.41** · 更新于 2026-12-12
+
+<a href="#english"><kbd>&nbsp;English&nbsp;</kbd></a> &nbsp; <a href="#chinese"><kbd>&nbsp;简体中文&nbsp;</kbd></a>
 
 ---
 
@@ -11,36 +15,9 @@
 
 词典给的例句往往生硬过时，Google 搜索又淹没在海量无关结果里。你想知道 `compelling` 在《经济学人》里怎么搭配、`break the ice` 在 BBC 报道中出现在什么语境——以前你需要手动输入 `"compelling" site:economist.com`，现在只需**点一下按钮**。
 
-本扩展专为这类需求设计：在 Google 搜索页自动生成右侧栏（或浮动面板），让你一键将搜索限定到全球顶级英语刊物，**1 秒内找到地道用法**。
+本扩展专为这类需求设计：在 Google 搜索页自动生成右侧栏，让你一键将搜索限定到全球顶级英语刊物，**1 秒内找到地道用法**。
 
-<img width="277" height="421" alt="Screenshot 2026-07-07 101654" src="https://github.com/user-attachments/assets/62903499-d0f3-47fc-9a9f-aaed5fab9ce7" />
-
-
-<img width="1155" height="893" alt="QQ20260707-101754" src="https://github.com/user-attachments/assets/c91d91a7-d6f4-4cdd-902f-5d32a200408d" />
-
-<img width="1043" height="786" alt="image" src="https://github.com/user-attachments/assets/09ebae16-86c6-4437-a8bd-2d6328dafa62" />
-
-
----
-
-## 功能一览
-
-| 功能 | 说明 |
-|------|------|
-| **一键限定权威站点** | 点击按钮即刻将搜索限定到 The Economist、BBC、NYT、Reddit 等 12 家站点，无需手输 `site:` 语法 |
-| **标题限定（intitle）** | 只搜索标题中包含该词的页面，精准找到以该词为主题的深度文章 |
-| **精确匹配（"xxx"）** | 一键为关键词添加或取消英文双引号 `""`，锁定确切词形或固定短语 |
-| **现代内容过滤** | 默认过滤 2020 年以前的旧内容（起始年份可在设置中自定义），确保看到的是当下鲜活的用法 |
-| **全选模式** | 一键同时开启「标题限定 + 现代过滤」，最严格地锁定高质量结果 |
-| **快捷搜索框** | 面板内置搜索框，输入新词后按回车直接搜索 |
-| **双显示模式** | 默认采用「Google 右侧栏」新模式（嵌入搜索右侧、粘性吸顶、2 列网格全量展示与内置设置页），可在设置中切回「悬浮窗」 |
-| **设置页** | 支持显示模式切换、关键词跳转开关、现代内容年份、添加/删除自定义站点 |
-| **自定义站点** | 可在设置中添加任意站点，支持拖拽排序、跨菜单移动 |
-| **拖拽排序** | 常用站点/更多站点之间可互相拖动站点，位置与顺序跨设备自动同步 |
-| **当前站点高亮** | 正在生效的站点按钮以蓝色边框高亮，一眼看出搜索限定范围 |
-| **关键词高亮** | 点击搜索结果链接后，浏览器自动滚动到目标词并高亮显示（仅作用于搜索结果区） |
-| **划词右键直搜** | 在任意网页选中英文词组右键「地道英语搜快捷搜索」，可直达常用刊物搜索（自动同步现代年份过滤） |
-| **中英文自动切换** | 根据浏览器语言自动显示中文或英文界面 |
+![image.png](assets/image-20261212122548786.png)
 
 ---
 
@@ -72,50 +49,15 @@
 
 ---
 
-## 内置刊物（12 家）
-
-**常用站点（4 家）：**
-The Economist、BBC、Sixth Tone、SCMP
-
-**更多站点（8 家）：**
-NYT、Reuters、Reddit、Quora、Wiki、YouTube、Kyiv Post、The Moscow Times
-
----
-
-## 支持的 Google 域名
-
-google.com / google.co.uk / google.co.jp / google.com.hk / google.com.tw / google.com.au / google.com.sg / google.ca / google.de / google.fr
-
----
-
-## 项目结构
-
-```
-├── manifest.json          # 扩展配置（MV3，含 Service Worker 与 content_scripts）
-├── background.js          # 后台 Service Worker（划词右键直搜菜单）
-├── icons/                 # 扩展图标（16/48/128）
-└── content/
-    ├── internationalization.js  # 多语言适配（语言检测 + 文案）
-    ├── sites.js           # 站点数据 / 共享状态 / storage 持久化 / 图标缓存
-    ├── search.js          # 状态检测 / 查询切换 / 搜索执行 / 高亮 / 快捷键
-    ├── ui.js              # 面板 UI（Google 右侧栏新模式 + 经典悬浮模式）/ 初始化入口
-    └── styles.css         # 面板样式（含亮/暗黑模式适配）
-```
-
----
-
 ## 更新日志
 
 ### v1.41（2026-12-12）
-- **精确匹配按钮**：在「标题匹配」后新增独立的「精确匹配（`"xxx"`）」按钮（悬浮模式同步新增「精确」），并将「精准匹配」改回「全选」
-- **仅在「全部」选项卡展示**：自动识别并隐藏 Google 图片（`udm=2`）、新闻、视频、AI 模式等其他垂直搜索页中的插件面板
-- **交互与站点调整**：支持面板改词后直接点击站点/过滤生效，修复 `-site:` 高亮误判与原生 `#rhs` 宽度溢出；「更多站点」新增 `Wiki`、`YouTube`、`Kyiv Post`、`The Moscow Times`，移除 `Wired`、`The Atlantic`
-
-### v1.4（2026-11-30）
 - **Google 右侧栏新模式（默认）**：嵌入搜索结果右侧并支持粘性吸顶、2 列站点网格全量展示与栏内设置切换，可在设置中切回经典悬浮窗
+- **多语言 UI 与双语文档**：支持简体中文 / English / Español（首次使用自动根据浏览器语言配置，可在设置中随时切换），README 同页提供中英文双语说明
 - **划词右键直搜**：新增 MV3 Service Worker（`background.js`）与右键菜单「地道英语搜快捷搜索」，在任意网页选中词组可直达常用刊物并同步套用现代年份过滤
-- **检索精简与站点更新**：取消默认双引号精确匹配，移除组合搜索；新增 `Reddit`、`Quora`，精简部分冗余站点，`The New York Times` 简称为 `NYT`
-- **稳定性与适配**：适配暗黑模式，修复搜索下拉遮挡、跨菜单拖拽持久化、查询过滤正则及锚点高亮问题
+- **检索与交互优化**：取消默认双引号并新增独立的「精确匹配（`"xxx"`）」按钮（悬浮模式为「精确」），移除组合搜索；仅在 Google「全部」选项卡展示，支持面板改词后直接点击站点/过滤生效
+- **内置站点更新**：新增 `Reddit`、`Quora`、`Wiki`、`YouTube`、`Kyiv Post`、`The Moscow Times`，精简部分冗余站点，`The New York Times` 简称为 `NYT`
+- **稳定性与适配**：适配暗黑模式，修复 `-site:` 高亮误判、原生 `#rhs` 宽度溢出、搜索下拉遮挡、跨菜单拖拽持久化、查询过滤正则及锚点高亮问题
 
 ### v1.3.1（2026-08-19）
 - 修复组合查询与高亮正则边界问题
@@ -129,6 +71,83 @@ google.com / google.co.uk / google.co.jp / google.com.hk / google.com.tw / googl
 ---
 
 ## 作者
+
+**Milton Lee**  
+[GitHub](https://github.com/MOTi707)
+
+---
+
+<a id="english"></a>
+
+# Authentic English Search (English)
+
+> Search real-world usage of English words and phrases across top publications and communities in one click.
+> **Current Version v1.41** · Updated 2026-12-12
+
+<a href="#english"><kbd>&nbsp;English&nbsp;</kbd></a> &nbsp; <a href="#chinese"><kbd>&nbsp;简体中文&nbsp;</kbd></a>
+
+---
+
+## What Problem Does It Solve?
+
+One of the biggest bottlenecks in mastering English isn't vocabulary size — it's **knowing how a word is actually used in authentic context**.
+
+Dictionary examples often feel stiff or dated, while general Google results get buried in irrelevant noise. If you want to see how `compelling` collocates in *The Economist*, or how `break the ice` appears in a *BBC* report, you used to have to type `compelling site:economist.com` manually. Now it takes **a single click**.
+
+This extension automatically renders a clean right-hand sidebar (or floating panel) on Google Search, letting you scope your search to top English publications and communities in under a second.
+
+---
+
+## Typical Use Cases
+
+**Case 1: Check natural collocations**
+Unsure how `nuanced` is naturally used in writing? Search `nuanced` on Google and click **The Economist** → immediately see real collocations and context from *The Economist* articles.
+
+**Case 2: Learn idioms in real news**
+Want to master `push the envelope`? Search it and click **BBC** → see how BBC journalists use the phrase in real reporting.
+
+**Case 3: Quick lookup while reading any webpage**
+Spot an unfamiliar expression while reading an English article? Highlight the phrase → right-click **"Authentic English Quick Search"** → choose **The Economist** or **BBC** → opens a new tab with recent usage examples (with your modern year filter applied).
+
+**Case 4: Find fresh, in-depth articles**
+Search `resilience` and click **All** on the panel → automatically restricts results to titles containing the word and articles published after 2020.
+
+---
+
+## Installation
+
+1. Open Chrome menu `⋮` → **Extensions** → **Manage Extensions** (or visit `chrome://extensions`)
+2. Enable **Developer mode** in the top-right corner
+3. Click **Load unpacked**
+4. Select this project folder (the directory containing `manifest.json`)
+5. Done — search any English term on Google Search (All tab) and the sidebar or floating panel will appear automatically.
+
+> Your site order, custom sites, display mode, and language preferences sync automatically via your Chrome profile.
+
+---
+
+## Changelog
+
+### v1.41 (2026-12-12)
+- **Google Sidebar Mode (Default)**: Docked right-hand panel with sticky scrolling, 2-column site grid, and in-panel Settings view (can switch back to classic Floating mode anytime)
+- **Multi-language UI & Bilingual Docs**: Added 简体中文 / English / Español UI support (auto-detected on first launch from browser language and switchable in Settings) and bilingual sections in `README.md`
+- **Selection Context Menu**: Added MV3 Service Worker (`background.js`) for right-click quick search on any webpage with modern year filter synced
+- **Refined Search & Tab Scoping**: Disabled automatic double-quoting by default and added an independent **Exact match (`"xxx"`)** button (and **Exact** in floating mode); removed multi-site combo slots; scoped display strictly to the Google "All" tab and enabled instant search after editing keywords inside the panel
+- **Built-in Site Updates**: Added `Reddit`, `Quora`, `Wiki`, `YouTube`, `Kyiv Post`, `The Moscow Times`; trimmed redundant sites and shortened `The New York Times` to `NYT`
+- **Stability & Dark Mode**: Added dark mode support; fixed `-site:` highlight false positive, `#rhs` overflow, autocomplete overlap, cross-menu drag persistence, filter regex edge cases, and Text Fragment anchor formatting
+
+### v1.3.1 (2026-08-19)
+- Fixed combined site query corruption and highlight regex boundary matching
+
+### v1.3 (2026-08-19)
+- Added Settings panel, custom sites, cross-menu drag-and-drop sorting, configurable modern filter year, and modularized content scripts
+
+### v1.2 (2026-07-07)
+- Initial release: one-click site search, title filter, modern date filter, Select All, quick search input, keyword jump highlight, and EN/ZH switching
+
+---
+
+## Author
 
 **Milton Lee**  
 [GitHub](https://github.com/MOTi707)

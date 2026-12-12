@@ -80,6 +80,22 @@ function saveUiModeSetting() {
     } catch (e) {}
 }
 
+async function loadUiLangSetting() {
+    const val = await getSettingWithFallback('uiLang');
+    if (SUPPORTED_UI_LANGS.includes(val)) {
+        applyUiLanguage(val);
+    } else {
+        applyUiLanguage(detectBrowserUiLang());
+        saveUiLangSetting();
+    }
+}
+
+function saveUiLangSetting() {
+    try {
+        chrome.storage.sync.set({ uiLang: uiLang });
+    } catch (e) {}
+}
+
 async function loadKeywordJumpSetting() {
     const val = await getSettingWithFallback('keywordJumpEnabled');
     if (typeof val === 'boolean') keywordJumpEnabled = val;

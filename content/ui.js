@@ -92,7 +92,7 @@ function createSiteBtnDOM(site, container, rootEl, onMoved, extraClass) {
         const delBtn = document.createElement('span');
         delBtn.className = 'site-delete-btn';
         delBtn.innerText = '×';
-        delBtn.title = isChinese ? '删除站点' : 'Remove site';
+        delBtn.title = i18n.removeSite;
         btn.appendChild(delBtn);
     }
     return btn;
@@ -171,16 +171,50 @@ function createDisplayModeRow(onModeChange) {
     return row;
 }
 
-function createSettingsBody({ onModeChange, onSitesChanged }) {
+function createLanguageRow(onLangChange) {
+    const row = document.createElement('div');
+    row.className = 'setting-row aes-lang-row';
+    const label = document.createElement('span');
+    label.className = 'setting-label';
+    label.innerText = `🌐 ${i18n.language}`;
+
+    const segment = document.createElement('div');
+    segment.className = 'aes-mode-segment aes-lang-segment';
+
+    const makeOption = (langCode, text) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'aes-mode-opt' + (uiLang === langCode ? ' aes-mode-active' : '');
+        btn.innerText = text;
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (uiLang === langCode) return;
+            applyUiLanguage(langCode);
+            saveUiLangSetting();
+            onLangChange(langCode);
+        });
+        return btn;
+    };
+
+    segment.appendChild(makeOption('zh', '简体中文'));
+    segment.appendChild(makeOption('en', 'English'));
+    segment.appendChild(makeOption('es', 'Español'));
+    row.appendChild(label);
+    row.appendChild(segment);
+    return row;
+}
+
+function createSettingsBody({ onModeChange, onLangChange, onSitesChanged }) {
     const wrap = document.createElement('div');
     wrap.className = 'aes-settings-body';
 
-    // 显示模式
+    // 显示模式 & 界面语言
     wrap.appendChild(createDisplayModeRow(onModeChange));
+    wrap.appendChild(createLanguageRow(onLangChange));
 
     // 关键词跳转开关
     wrap.appendChild(createSwitchRow(
-        isChinese ? '关键词跳转' : 'Keyword jump',
+        i18n.keywordJump,
         'site-search-keyword-toggle',
         keywordJumpEnabled,
         (next) => {
@@ -194,14 +228,14 @@ function createSettingsBody({ onModeChange, onSitesChanged }) {
     modernRow.className = 'setting-row';
     const modernLabel = document.createElement('span');
     modernLabel.className = 'setting-label';
-    modernLabel.innerText = isChinese ? '现代内容起始年份' : 'Modern filter since';
+    modernLabel.innerText = i18n.modernYearLabel;
     const modernInput = document.createElement('input');
     modernInput.type = 'number';
     modernInput.className = 'site-search-input modern-year-input';
     modernInput.min = '1990';
     modernInput.max = String(new Date().getFullYear());
     modernInput.value = String(modernYear);
-    modernInput.title = isChinese ? '只搜索该年份之后的内容' : 'Only show results after this year';
+    modernInput.title = i18n.modernYearTooltip;
     modernInput.addEventListener('change', () => {
         const y = parseInt(modernInput.value, 10);
         const thisYear = new Date().getFullYear();
@@ -221,7 +255,7 @@ function createSettingsBody({ onModeChange, onSitesChanged }) {
     const addSiteBtn = document.createElement('button');
     addSiteBtn.type = 'button';
     addSiteBtn.className = 'site-search-btn toggle-btn';
-    addSiteBtn.innerText = isChinese ? '+ 添加站点' : '+ Add site';
+    addSiteBtn.innerText = i18n.addSiteBtn;
     addSiteBtn.id = 'site-search-add-btn';
     wrap.appendChild(addSiteBtn);
 
@@ -232,22 +266,22 @@ function createSettingsBody({ onModeChange, onSitesChanged }) {
     const nameInput = document.createElement('input');
     nameInput.type = 'text';
     nameInput.className = 'site-search-input';
-    nameInput.placeholder = isChinese ? '站点名称 (如 CNN)' : 'Site name (e.g. CNN)';
+    nameInput.placeholder = i18n.siteNamePlaceholder;
     const domainInput = document.createElement('input');
     domainInput.type = 'text';
     domainInput.className = 'site-search-input';
-    domainInput.placeholder = isChinese ? '域名 (如 cnn.com)' : 'Domain (e.g. cnn.com)';
+    domainInput.placeholder = i18n.siteDomainPlaceholder;
     const addFormError = document.createElement('div');
     addFormError.className = 'add-site-error';
     addFormError.style.display = 'none';
     const confirmBtn = document.createElement('button');
     confirmBtn.type = 'button';
     confirmBtn.className = 'site-search-btn toggle-btn';
-    confirmBtn.innerText = isChinese ? '确认添加' : 'Add';
+    confirmBtn.innerText = i18n.confirmAdd;
     const cancelBtn = document.createElement('button');
     cancelBtn.type = 'button';
     cancelBtn.className = 'site-search-btn';
-    cancelBtn.innerText = isChinese ? '取消' : 'Cancel';
+    cancelBtn.innerText = i18n.cancel;
 
     const clearFormError = () => {
         addFormError.style.display = 'none';
@@ -349,7 +383,7 @@ function createSettingsBody({ onModeChange, onSitesChanged }) {
             delBtn.type = 'button';
             delBtn.className = 'custom-site-del-btn';
             delBtn.innerText = '×';
-            delBtn.title = isChinese ? '删除站点' : 'Remove site';
+            delBtn.title = i18n.removeSite;
             delBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
                 removeCustomSite(site.domain);
@@ -433,23 +467,23 @@ function createFloatingPanel(openSettingsOnMount = false) {
 
     const titleBtn = document.createElement('button');
     titleBtn.className = 'site-search-btn title-search-btn';
-    titleBtn.innerText = isChinese ? '标题' : 'Title';
+    titleBtn.innerText = i18n.titleShort;
     if (isTitleSearchActive()) titleBtn.classList.add('time-filter-active');
 
     const exactBtn = document.createElement('button');
     exactBtn.className = 'site-search-btn exact-match-btn';
-    exactBtn.innerText = isChinese ? '精确' : 'Exact';
-    exactBtn.title = isChinese ? '精确匹配 ("xxx")' : 'Exact match ("xxx")';
+    exactBtn.innerText = i18n.exactShort;
+    exactBtn.title = i18n.exactTooltip;
     if (isExactMatchActive()) exactBtn.classList.add('time-filter-active');
 
     const modernBtn = document.createElement('button');
     modernBtn.className = 'site-search-btn modern-content-btn';
-    modernBtn.innerText = isChinese ? '现代' : 'Modern';
+    modernBtn.innerText = i18n.modernShort;
     if (isTimeFilterActive()) modernBtn.classList.add('time-filter-active');
 
     const allBtn = document.createElement('button');
     allBtn.className = 'site-search-btn select-all-btn';
-    allBtn.innerText = isChinese ? '全选' : 'All';
+    allBtn.innerText = i18n.allShort;
 
     btnGroup.appendChild(titleBtn);
     btnGroup.appendChild(exactBtn);
@@ -469,7 +503,7 @@ function createFloatingPanel(openSettingsOnMount = false) {
     const settingsBtn = document.createElement('button');
     settingsBtn.className = 'site-search-btn toggle-btn';
     settingsBtn.id = 'site-search-settings-btn';
-    settingsBtn.innerText = isChinese ? '设置' : 'Settings';
+    settingsBtn.innerText = i18n.settings;
     moreContainer.appendChild(settingsBtn);
 
     // 设置悬浮页
@@ -480,11 +514,11 @@ function createFloatingPanel(openSettingsOnMount = false) {
     settingsHeader.className = 'settings-header';
     const settingsTitle = document.createElement('span');
     settingsTitle.className = 'settings-title';
-    settingsTitle.innerText = isChinese ? '设置' : 'Settings';
+    settingsTitle.innerText = i18n.settings;
     const settingsCloseBtn = document.createElement('button');
     settingsCloseBtn.className = 'settings-close-btn';
     settingsCloseBtn.innerText = '×';
-    settingsCloseBtn.title = isChinese ? '关闭' : 'Close';
+    settingsCloseBtn.title = i18n.close;
     settingsCloseBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         settingsPanel.classList.remove('settings-visible');
@@ -495,6 +529,7 @@ function createFloatingPanel(openSettingsOnMount = false) {
 
     const settingsCtrl = createSettingsBody({
         onModeChange: () => mountActiveUI(true),
+        onLangChange: () => mountActiveUI(true),
         onSitesChanged: () => {
             renderSiteButtons();
             renderSecondaryCustomButtons();
@@ -616,7 +651,7 @@ function createSidebarPanel(openSettingsOnMount = false) {
     loadExtensionIcon(brandIcon);
     const brandTitle = document.createElement('span');
     brandTitle.className = 'aes-sb-title';
-    brandTitle.innerText = isChinese ? '地道英语搜' : 'Authentic English';
+    brandTitle.innerText = i18n.brandName;
     brand.appendChild(brandIcon);
     brand.appendChild(brandTitle);
 
@@ -626,13 +661,13 @@ function createSidebarPanel(openSettingsOnMount = false) {
     const settingsBtn = document.createElement('button');
     settingsBtn.type = 'button';
     settingsBtn.className = 'aes-icon-btn';
-    settingsBtn.title = isChinese ? '设置' : 'Settings';
+    settingsBtn.title = i18n.settings;
     settingsBtn.innerText = '⚙';
 
     const collapseBtn = document.createElement('button');
     collapseBtn.type = 'button';
     collapseBtn.className = 'aes-icon-btn';
-    collapseBtn.title = isChinese ? '折叠/展开' : 'Collapse/Expand';
+    collapseBtn.title = i18n.collapseToggle;
 
     headerActions.appendChild(settingsBtn);
     headerActions.appendChild(collapseBtn);
@@ -691,14 +726,14 @@ function createSidebarPanel(openSettingsOnMount = false) {
     exactChip.type = 'button';
     exactChip.className = 'aes-chip exact-match-btn';
     exactChip.innerText = i18n.exactMatch;
-    exactChip.title = isChinese ? '精确匹配 ("xxx")' : 'Exact match ("xxx")';
+    exactChip.title = i18n.exactTooltip;
     if (isExactMatchActive()) exactChip.classList.add('time-filter-active');
 
     const modernChip = document.createElement('button');
     modernChip.type = 'button';
     modernChip.className = 'aes-chip modern-content-btn';
     modernChip.innerText = i18n.modernMatch;
-    modernChip.title = isChinese ? `只看 ${modernYear} 年之后` : `Since ${modernYear}`;
+    modernChip.title = i18n.modernTooltipPrefix.replace('{year}', String(modernYear));
     if (isTimeFilterActive()) modernChip.classList.add('time-filter-active');
 
     const preciseChip = document.createElement('button');
@@ -774,13 +809,14 @@ function createSidebarPanel(openSettingsOnMount = false) {
     backBtn.innerText = i18n.back;
     const settingsTitle = document.createElement('span');
     settingsTitle.className = 'aes-sb-settings-title';
-    settingsTitle.innerText = isChinese ? '设置' : 'Settings';
+    settingsTitle.innerText = i18n.settings;
     settingsHeader.appendChild(backBtn);
     settingsHeader.appendChild(settingsTitle);
     settingsView.appendChild(settingsHeader);
 
     const settingsCtrl = createSettingsBody({
         onModeChange: () => mountActiveUI(true),
+        onLangChange: () => mountActiveUI(true),
         onSitesChanged: renderSidebarGrids
     });
     settingsView.appendChild(settingsCtrl.element);
@@ -911,6 +947,7 @@ async function init() {
     await loadPanelState();
     await loadSidebarState();
     await loadUiModeSetting();
+    await loadUiLangSetting();
     await loadKeywordJumpSetting();
     await loadModernYearSetting();
     mountActiveUI();

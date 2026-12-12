@@ -296,7 +296,7 @@
     flex-direction: column;
     gap: 8px;
     z-index: 999999;
-    min-width: 220px;
+    min-width: 242px;
     max-height: 70vh;
     overflow-y: auto;
 }
@@ -409,13 +409,22 @@
     flex-shrink: 0;
 }
 
+.aes-lang-row {
+    flex-wrap: wrap;
+}
+
+.aes-lang-segment {
+    margin-left: auto;
+}
+
 .aes-mode-opt {
     border: none;
     background: transparent;
-    padding: 4px 10px;
+    padding: 4px 8px;
     font-size: 12px;
     color: #5f6368;
     cursor: pointer;
+    white-space: nowrap;
     transition: background-color 0.15s ease, color 0.15s ease;
     font-family: inherit;
 }

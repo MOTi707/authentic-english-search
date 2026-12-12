@@ -25,9 +25,27 @@ const MENU_SITE_PREFIX = "aes-site:";
 
 let rebuildQueue = Promise.resolve();
 
-function isZhUI() {
-    const lang = (chrome.i18n?.getUILanguage?.() || navigator.language || "").toLowerCase();
-    return lang.includes("zh");
+const MENU_ROOT_TITLES = {
+    zh: "地道英语搜快捷搜索",
+    en: "Authentic English Quick Search",
+    es: "Búsqueda rápida en inglés"
+};
+
+function detectBrowserUiLang() {
+    const lang = (chrome.i18n?.getUILanguage?.() || navigator.language || "en").toLowerCase();
+    if (lang.startsWith("zh")) return "zh";
+    if (lang.startsWith("es")) return "es";
+    return "en";
+}
+
+async function getUiLang() {
+    try {
+        const syncRes = await chrome.storage.sync.get("uiLang");
+        if (MENU_ROOT_TITLES[syncRes.uiLang]) return syncRes.uiLang;
+        const localRes = await chrome.storage.local.get("uiLang");
+        if (MENU_ROOT_TITLES[localRes.uiLang]) return localRes.uiLang;
+    } catch (e) {}
+    return detectBrowserUiLang();
 }
 
 async function getPrimarySites() {
@@ -76,14 +94,14 @@ async function getModernYear() {
 }
 
 async function rebuildContextMenus() {
-    const isZh = isZhUI();
+    const lang = await getUiLang();
     const primarySites = await getPrimarySites();
 
     await chrome.contextMenus.removeAll();
 
     chrome.contextMenus.create({
         id: MENU_ROOT_ID,
-        title: isZh ? "地道英语搜快捷搜索" : "Authentic English Quick Search",
+        title: MENU_ROOT_TITLES[lang] || MENU_ROOT_TITLES.en,
         contexts: ["selection"]
     });
 
@@ -110,7 +128,7 @@ chrome.runtime.onStartup.addListener(() => {
 });
 
 chrome.storage.onChanged.addListener((changes, areaName) => {
-    if (areaName === "sync" && (changes.siteLayout || changes.primarySitesOrder || changes.customSites)) {
+    if (areaName === "sync" && (changes.siteLayout || changes.primarySitesOrder || changes.customSites || changes.uiLang)) {
         scheduleRebuild();
     }
 });
