@@ -13,10 +13,12 @@ var defaultPrimarySites = [
 var defaultSecondarySites = [
     { name: "NYT", domain: "nytimes.com" },
     { name: "Reuters", domain: "reuters.com" },
-    { name: "The Atlantic", domain: "theatlantic.com" },
-    { name: "Wired", domain: "wired.com" },
     { name: "Reddit", domain: "reddit.com" },
-    { name: "Quora", domain: "quora.com" }
+    { name: "Quora", domain: "quora.com" },
+    { name: "Wiki", domain: "en.wikipedia.org" },
+    { name: "YouTube", domain: "youtube.com" },
+    { name: "Kyiv Post", domain: "kyivpost.com" },
+    { name: "The Moscow Times", domain: "themoscowtimes.com" }
 ];
 
 var primarySites = [...defaultPrimarySites];

@@ -427,7 +427,7 @@ function createFloatingPanel(openSettingsOnMount = false) {
     primarySites.forEach(site => panel.appendChild(createSiteBtnDOM(site, 'primary', panel, refreshAllButtons)));
     panel.appendChild(searchInput);
 
-    // 横向按钮组 A|B|C
+    // 横向按钮组：标题 | 精确 | 现代 | 全选
     const btnGroup = document.createElement('div');
     btnGroup.className = 'btn-group';
 
@@ -435,6 +435,12 @@ function createFloatingPanel(openSettingsOnMount = false) {
     titleBtn.className = 'site-search-btn title-search-btn';
     titleBtn.innerText = isChinese ? '标题' : 'Title';
     if (isTitleSearchActive()) titleBtn.classList.add('time-filter-active');
+
+    const exactBtn = document.createElement('button');
+    exactBtn.className = 'site-search-btn exact-match-btn';
+    exactBtn.innerText = isChinese ? '精确' : 'Exact';
+    exactBtn.title = isChinese ? '精确匹配 ("xxx")' : 'Exact match ("xxx")';
+    if (isExactMatchActive()) exactBtn.classList.add('time-filter-active');
 
     const modernBtn = document.createElement('button');
     modernBtn.className = 'site-search-btn modern-content-btn';
@@ -446,6 +452,7 @@ function createFloatingPanel(openSettingsOnMount = false) {
     allBtn.innerText = isChinese ? '全选' : 'All';
 
     btnGroup.appendChild(titleBtn);
+    btnGroup.appendChild(exactBtn);
     btnGroup.appendChild(modernBtn);
     btnGroup.appendChild(allBtn);
     panel.appendChild(btnGroup);
@@ -547,6 +554,7 @@ function createFloatingPanel(openSettingsOnMount = false) {
             return;
         }
         if (e.target.closest('.title-search-btn')) { toggleTitleSearch(); return; }
+        if (e.target.closest('.exact-match-btn')) { toggleExactMatch(); return; }
         if (e.target.closest('.modern-content-btn')) { toggleTimeFilter(); return; }
         if (e.target.closest('.select-all-btn')) { toggleSelectAll(); return; }
 
@@ -669,7 +677,7 @@ function createSidebarPanel(openSettingsOnMount = false) {
     searchWrap.appendChild(clearBtn);
     mainView.appendChild(searchWrap);
 
-    // 过滤药丸条：[ 标题匹配 ] [ 现代匹配 ] [ 全选 ] [ ↺ ]
+    // 过滤药丸条：[ 标题匹配 ] [ 精确匹配 ] [ 现代匹配 ] [ 全选 ] [ ↺ ]
     const filterBar = document.createElement('div');
     filterBar.className = 'aes-filter-bar';
 
@@ -678,6 +686,13 @@ function createSidebarPanel(openSettingsOnMount = false) {
     titleChip.className = 'aes-chip title-search-btn';
     titleChip.innerText = i18n.titleMatch;
     if (isTitleSearchActive()) titleChip.classList.add('time-filter-active');
+
+    const exactChip = document.createElement('button');
+    exactChip.type = 'button';
+    exactChip.className = 'aes-chip exact-match-btn';
+    exactChip.innerText = i18n.exactMatch;
+    exactChip.title = isChinese ? '精确匹配 ("xxx")' : 'Exact match ("xxx")';
+    if (isExactMatchActive()) exactChip.classList.add('time-filter-active');
 
     const modernChip = document.createElement('button');
     modernChip.type = 'button';
@@ -699,6 +714,7 @@ function createSidebarPanel(openSettingsOnMount = false) {
     resetBtn.title = i18n.resetFilters;
 
     filterBar.appendChild(titleChip);
+    filterBar.appendChild(exactChip);
     filterBar.appendChild(modernChip);
     filterBar.appendChild(preciseChip);
     filterBar.appendChild(resetBtn);
@@ -825,6 +841,7 @@ function createSidebarPanel(openSettingsOnMount = false) {
             return;
         }
         if (e.target.closest('.title-search-btn')) { toggleTitleSearch(); return; }
+        if (e.target.closest('.exact-match-btn')) { toggleExactMatch(); return; }
         if (e.target.closest('.modern-content-btn')) { toggleTimeFilter(); return; }
         if (e.target.closest('.select-all-btn')) { toggleSelectAll(); return; }
         if (e.target.closest('.aes-reset-btn')) { resetSearchFilters(); return; }

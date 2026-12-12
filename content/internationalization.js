@@ -17,6 +17,7 @@ var i18n = {
     modeSidebar: isChinese ? "右侧栏" : "Sidebar",
     moreSites: isChinese ? "更多站点" : "More sites",
     titleMatch: isChinese ? "标题匹配" : "Title match",
+    exactMatch: isChinese ? "精确匹配" : "Exact match",
     modernMatch: isChinese ? "现代匹配" : "Modern match",
     selectAll: isChinese ? "全选" : "All",
     resetFilters: isChinese ? "重置所有过滤条件" : "Reset filters",

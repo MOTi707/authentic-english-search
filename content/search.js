@@ -125,6 +125,13 @@ function isTitleSearchActive() {
     return /intitle:/i.test(q);
 }
 
+function isExactMatchActive() {
+    const searchBox = document.querySelector('textarea[name="q"], input[name="q"]');
+    const raw = searchBox ? searchBox.value : (new URLSearchParams(window.location.search).get('q') || '');
+    const core = stripSiteFilters(raw).replace(/intitle:/gi, '').trim();
+    return /^"[^"]+"$/.test(core);
+}
+
 // 6. 切换逻辑
 function toggleSelectAll() {
     const titleActive = isTitleSearchActive();
@@ -178,6 +185,32 @@ function toggleTitleSearch() {
     submitSearchForm(searchBox);
 }
 
+function toggleExactMatch() {
+    const searchBox = document.querySelector('textarea[name="q"], input[name="q"]');
+    if (!searchBox) return;
+    const val = searchBox.value.trim();
+    const { keyword: panelKeyword, fromPanel } = getPanelEditedKeyword();
+    const rawCore = fromPanel ? panelKeyword : stripSiteFilters(val);
+    if (!rawCore && !val) return;
+
+    const sitePart = buildSitePart(extractSiteDomains(val));
+    const hadIntitle = /intitle:/i.test(rawCore)
+        || (!fromPanel && /intitle:/i.test(val))
+        || (fromPanel && isTitleSearchActive());
+    let core = rawCore.replace(/intitle:/gi, '').trim();
+    if (!core) return;
+
+    if (/^"[^"]+"$/.test(core)) {
+        core = core.slice(1, -1).trim();
+    } else {
+        core = `"${core}"`;
+    }
+
+    const finalCore = hadIntitle ? `intitle:${core}` : core;
+    searchBox.value = [finalCore, sitePart].filter(Boolean).join(' ');
+    submitSearchForm(searchBox);
+}
+
 // 7. 执行搜索逻辑
 function handleNewSearch(newKeyword) {
     if (!newKeyword) return;
@@ -186,8 +219,12 @@ function handleNewSearch(newKeyword) {
 
     const sitePart = buildSitePart(extractSiteDomains(searchBox.value));
     const titleActive = document.querySelector('.title-search-btn')?.classList.contains('time-filter-active');
+    const exactActive = document.querySelector('.exact-match-btn')?.classList.contains('time-filter-active');
 
     let nextQuery = newKeyword;
+    if (exactActive && !/^"[^"]+"$/.test(nextQuery)) {
+        nextQuery = `"${nextQuery}"`;
+    }
     if (titleActive) {
         const quoted = /\s/.test(nextQuery) && !/^".+"$/.test(nextQuery) ? `"${nextQuery}"` : nextQuery;
         nextQuery = `intitle:${quoted}`;
@@ -202,10 +239,16 @@ function appendSiteToSearch(domain) {
     const searchBox = document.querySelector('textarea[name="q"], input[name="q"]');
     if (!searchBox) return;
     const { keyword: panelKeyword, fromPanel } = getPanelEditedKeyword();
+    const exactActive = document.querySelector('.exact-match-btn')?.classList.contains('time-filter-active');
     let val = fromPanel ? panelKeyword : stripSiteFilters(searchBox.value);
-    if (fromPanel && val && isTitleSearchActive() && !/^intitle:/i.test(val)) {
-        const quoted = /\s/.test(val) && !/^".+"$/.test(val) ? `"${val}"` : val;
-        val = `intitle:${quoted}`;
+    if (fromPanel && val) {
+        if (exactActive && !/^"[^"]+"$/.test(val)) {
+            val = `"${val}"`;
+        }
+        if (isTitleSearchActive() && !/^intitle:/i.test(val)) {
+            const quoted = /\s/.test(val) && !/^".+"$/.test(val) ? `"${val}"` : val;
+            val = `intitle:${quoted}`;
+        }
     }
     searchBox.value = val ? `${val} site:${domain}` : `site:${domain}`;
     submitSearchForm(searchBox);

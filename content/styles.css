@@ -573,18 +573,19 @@
 /* 过滤药丸条 */
 .aes-filter-bar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
 }
 
 .aes-chip {
-    flex: 1;
+    flex: 1 1 auto;
     border: 1px solid #dadce0;
     background-color: #f8f9fa;
     color: #3c4043;
     border-radius: 999px;
-    padding: 6px 8px;
-    font-size: 13px;
+    padding: 6px 7px;
+    font-size: 12.5px;
     cursor: pointer;
     white-space: nowrap;
     text-align: center;
