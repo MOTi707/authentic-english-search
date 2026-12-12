@@ -5,7 +5,15 @@
 > 一键在权威外刊中查询单词/短语的真实用法，告别中式英语。
 > **当前版本 v1.41** · 更新于 2026-12-12
 
-<a href="#english"><kbd>&nbsp;English&nbsp;</kbd></a> &nbsp; <a href="#chinese"><kbd>&nbsp;简体中文&nbsp;</kbd></a>
+<p align="center">
+  <a href="#english">
+    <img src="https://img.shields.io/badge/English-1a73e8?style=for-the-badge" alt="English" height="36">
+  </a>
+  &nbsp;&nbsp;&nbsp;
+  <a href="#chinese">
+    <img src="https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-1a73e8?style=for-the-badge" alt="简体中文" height="36">
+  </a>
+</p>
 
 ---
 
@@ -84,7 +92,15 @@
 > Search real-world usage of English words and phrases across top publications and communities in one click.
 > **Current Version v1.41** · Updated 2026-12-12
 
-<a href="#english"><kbd>&nbsp;English&nbsp;</kbd></a> &nbsp; <a href="#chinese"><kbd>&nbsp;简体中文&nbsp;</kbd></a>
+<p align="center">
+  <a href="#english">
+    <img src="https://img.shields.io/badge/English-1a73e8?style=for-the-badge" alt="English" height="36">
+  </a>
+  &nbsp;&nbsp;&nbsp;
+  <a href="#chinese">
+    <img src="https://img.shields.io/badge/%E7%AE%80%E4%BD%93%E4%B8%AD%E6%96%87-1a73e8?style=for-the-badge" alt="简体中文" height="36">
+  </a>
+</p>
 
 ---
 
